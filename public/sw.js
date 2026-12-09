@@ -1,6 +1,6 @@
 // Caches the app shell so it opens instantly. Game data always comes live from the server.
-const CACHE = 'ludo-v1';
-const SHELL = ['/', '/css/base.css', '/css/screens.css', '/css/board.css', '/css/dice.css', '/icons/icon.svg'];
+const CACHE = 'ludo-v2';
+const SHELL = ['/', '/css/base.css', '/css/screens.css', '/css/board.css', '/css/dice.css', '/css/comms.css', '/icons/icon.svg'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(caches.open(CACHE).then((c) => c.addAll(SHELL)).then(() => self.skipWaiting()));

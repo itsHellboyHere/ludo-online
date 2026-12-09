@@ -37,7 +37,7 @@ io.on('connection', (socket) => {
     playerId = p.id;
     socket.join(r.code);
     r.broadcastState();
-    return { code: r.code, playerId: p.id, state: r.snapshot() };
+    return { code: r.code, playerId: p.id, state: r.snapshot(), chat: r.comms.history };
   };
 
   on('room:create', ({ name }) => {
@@ -77,6 +77,18 @@ io.on('connection', (socket) => {
     socket.leave(room.code);
     room = null;
     playerId = null;
+  });
+
+  // ---------- text chat ----------
+  on('chat:send', ({ text }) => {
+    need().comms.addChat(playerId, text);
+  });
+
+  // ---------- voice chat (WebRTC signaling) ----------
+  on('voice:join', () => need().comms.joinVoice(playerId));
+  on('voice:leave', () => need().comms.leaveVoice(playerId));
+  socket.on('voice:signal', ({ to, data } = {}) => {
+    if (room && playerId && to && data) room.comms.relay(playerId, String(to), data);
   });
 
   // Quick emoji reactions (rate-limited)

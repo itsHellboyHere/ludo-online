@@ -7,12 +7,30 @@ import { initGameOver, showGameOver, hideGameOver } from './ui/gameOver.js';
 import { GameController } from './gameController.js';
 import { toast, floatEmoji } from './effects.js';
 import { sfx } from './sound.js';
+import { Voice } from './voice.js';
+import { CommsUI } from './ui/comms.js';
 
 const app = { room: null, meId: null };
+
+// Inside the Android app (WebView) hide the "download app" link
+if (/; wv\)/.test(navigator.userAgent)) document.documentElement.classList.add('in-app');
 
 const game = new GameController({
   onRoll: () => act('game:roll'),
   onMove: (token) => act('game:move', { token }),
+});
+
+// ---------- voice + chat ----------
+const voice = new Voice({
+  onChange: () => comms && (comms.renderVoice(), comms.paintIndicators()),
+  onSpeaking: (set) => comms && comms.setSpeaking(set),
+  onError: (msg) => toast(msg, 'error'),
+});
+const comms = new CommsUI({
+  voice,
+  send: (text) => act('chat:send', { text }),
+  getRoom: () => app.room,
+  getMe: () => app.meId,
 });
 
 async function act(event, payload) {
@@ -29,11 +47,14 @@ function enterRoom(res) {
   app.meId = res.playerId;
   game.setMe(res.playerId);
   session.set(res.code, res.playerId);
+  comms.setHistory(res.chat);
   history.replaceState(null, '', `/r/${res.code}`);
   onRoomState(res.state);
 }
 
 function exitToHome(message) {
+  voice.leave();
+  comms.reset();
   session.clear();
   app.room = null;
   app.meId = null;
@@ -55,11 +76,15 @@ function onRoomState(room) {
     game.reset();
     renderLobby(room, app.meId);
     showScreen('lobby');
+    comms.renderVoice();
+    comms.paintIndicators();
     return;
   }
 
   showScreen('game');
   game.setRoom(room);
+  comms.renderVoice();
+  comms.paintIndicators();
 
   if (room.status === 'over') {
     // wait for the last move animation before showing results
@@ -137,6 +162,7 @@ socket.on('reaction', ({ playerId, emoji }) => {
   floatEmoji(card && app.room.status !== 'lobby' ? card : $('#board'), emoji);
   sfx.pop();
 });
+socket.on('chat:msg', (msg) => app.meId && comms.onMessage(msg));
 socket.on('room:kicked', () => exitToHome('Host removed you from the room'));
 
 // Rejoin automatically after refresh or network drop
@@ -147,6 +173,7 @@ socket.on('connect', async () => {
     const res = await request('room:rejoin', s);
     game.reset();
     enterRoom(res);
+    if (voice.active) voice.rejoin(res.playerId); // old voice links died with the socket
   } catch {
     exitToHome(app.meId ? 'That game has ended' : undefined);
   }

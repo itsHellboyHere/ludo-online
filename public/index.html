@@ -15,6 +15,7 @@
   <link rel="stylesheet" href="/css/screens.css" />
   <link rel="stylesheet" href="/css/board.css" />
   <link rel="stylesheet" href="/css/dice.css" />
+  <link rel="stylesheet" href="/css/comms.css" />
 </head>
 <body>
   <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
@@ -40,7 +41,8 @@
           <button id="btn-join" class="btn">Join</button>
         </div>
       </div>
-      <p class="foot">2–4 players · bots available · no signup</p>
+      <p class="foot">2–4 players · voice + chat · bots · no signup</p>
+      <a id="get-app" class="get-app" href="https://github.com/itsHellboyHere/ludo-online/releases/latest/download/LudoFriends.apk">📱 Download Android app</a>
     </div>
   </section>
 
@@ -51,8 +53,12 @@
       <p class="eyebrow">Room code</p>
       <button id="room-code" class="room-code" title="Copy invite link">-----</button>
       <div class="share-row">
-        <a id="btn-whatsapp" class="btn whatsapp" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <a id="btn-whatsapp" class="btn whatsapp" target="_blank" rel="noopener">WhatsApp invite</a>
         <button id="btn-copy" class="btn">Copy link</button>
+      </div>
+      <div class="comms-row">
+        <button class="btn comm-voice" data-voice-btn><span class="vi">🎧</span><span class="vl">Join voice</span></button>
+        <button class="btn comm-chat" data-chat-btn>💬 Chat<span class="badge" hidden></span></button>
       </div>
 
       <div class="card glass seats">
@@ -73,8 +79,12 @@
   <section id="screen-game" class="screen">
     <header class="topbar">
       <button class="icon-btn" id="btn-game-leave" aria-label="Leave game">✕</button>
-      <div class="room-pill">Room <b id="game-code">-----</b></div>
-      <button class="icon-btn" id="btn-sound" aria-label="Toggle sound">🔊</button>
+      <div class="room-pill"><b id="game-code">-----</b></div>
+      <div class="top-actions">
+        <button class="icon-btn mic-btn" data-voice-btn aria-label="Voice chat"><span class="vi">🎧</span></button>
+        <button class="icon-btn chat-btn" data-chat-btn aria-label="Chat">💬<span class="badge" hidden></span></button>
+        <button class="icon-btn" id="btn-sound" aria-label="Toggle sound">🔊</button>
+      </div>
     </header>
 
     <div class="game-wrap">
@@ -111,6 +121,25 @@
         <button id="btn-home" class="btn ghost">Exit</button>
       </div>
       <p id="rematch-wait" class="muted center">Host can start a rematch</p>
+    </div>
+  </div>
+
+  <!-- CHAT SHEET -->
+  <div id="chat-sheet" class="sheet" hidden>
+    <div class="sheet-backdrop" data-close-chat></div>
+    <div class="sheet-card">
+      <div class="sheet-grab"></div>
+      <div class="sheet-head">
+        <h3>Room chat</h3>
+        <div id="voice-status" class="voice-status"></div>
+        <button class="icon-btn" data-close-chat aria-label="Close chat">✕</button>
+      </div>
+      <ul id="chat-list" class="chat-list"></ul>
+      <div class="quick-row" id="quick-row"></div>
+      <form id="chat-form" class="chat-form" autocomplete="off">
+        <input id="chat-input" maxlength="200" placeholder="Type a message…" enterkeyhint="send" />
+        <button class="btn primary" type="submit" aria-label="Send">➤</button>
+      </form>
     </div>
   </div>
 

@@ -39,6 +39,8 @@
 .divider { display: flex; align-items: center; gap: 10px; color: var(--muted); font-size: 12px; }
 .divider::before, .divider::after { content: ''; flex: 1; height: 1px; background: var(--line); }
 .foot { text-align: center; color: var(--muted); font-size: 13px; margin: 0; }
+.get-app { align-self: center; color: var(--primary2); font-weight: 700; font-size: 14px; text-decoration: none; padding: 8px 14px; border-radius: 999px; border: 1px solid rgba(167,139,250,.35); }
+.in-app .get-app { display: none; }
 
 /* ---------- LOBBY ---------- */
 .lobby-wrap { position: relative; text-align: center; }

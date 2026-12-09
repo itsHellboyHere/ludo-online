@@ -1,5 +1,7 @@
 # Ludo with Friends 🎲
 
+**New:** real-time **voice chat** (WebRTC), **text chat** with quick phrases, and an **Android app** (`ludo_app/`, Flutter). GitHub Actions builds the APK.
+
 Real-time multiplayer Ludo that runs in the browser. One person creates a room and shares the code or link, and friends join from their phones. No signup and no app store. It's also a PWA, so "Add to Home screen" makes it open like a normal app.
 
 ## Run it on your machine
@@ -38,6 +40,18 @@ location / {
 
 **Option C — Docker / Fly.io:** `docker build -t ludo . && docker run -p 3000:3000 ludo`, or run `fly launch`.
 
+## Voice chat on mobile data (important)
+Voice is peer-to-peer. On Wi‑Fi it works with the built-in STUN servers. On Jio/Airtel mobile data, phones often can't connect directly, so you need a free **TURN** relay:
+1. Make a free account at metered.ca → TURN server, and copy the username and credential.
+2. On Render, go to ludo-online → Environment and add:
+   - `TURN_URL` = `turn:global.relay.metered.ca:80,turn:global.relay.metered.ca:443,turns:global.relay.metered.ca:443?transport=tcp`
+   - `TURN_USERNAME` = your username
+   - `TURN_CREDENTIAL` = your credential
+3. Save. Render redeploys by itself.
+
+## Android app
+See `ludo_app/README.md`. Push to GitHub and the APK appears under **Releases** (direct link: `/releases/latest/download/LudoFriends.apk`).
+
 ## Game rules
 - 2–4 players. With 2 players the colours sit in opposite corners (Red vs Yellow).
 - You need a **6** to bring a token out.
@@ -53,6 +67,7 @@ server/
   index.js              Express + Socket.IO entry, socket events
   rooms/Room.js         lobby, turn timer, bots, reconnect, broadcasting
   rooms/RoomManager.js  room codes + idle cleanup
+  rooms/Comms.js        text chat + voice signaling relay + TURN config
   game/LudoGame.js      pure rules engine (server-authoritative)
   game/bot.js           move AI for bots / auto-play
   game/constants.js     track, safe squares, seating
@@ -66,6 +81,7 @@ public/
   js/geometry.js        board coordinates
   js/sound.js           synthesized sound effects + vibration
   js/effects.js         toasts, confetti, emoji reactions
-  js/ui/*.js            home, lobby, player cards, game-over modal
+  js/voice.js           WebRTC voice: mic, peer links, mute, speaking meter
+  js/ui/*.js            home, lobby, player cards, game-over modal, comms (chat sheet + voice UI)
 test/engine.test.js     simulates 450 full games + rule checks
 ```

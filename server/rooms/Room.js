@@ -3,6 +3,7 @@ const crypto = require('crypto');
 const LudoGame = require('../game/LudoGame');
 const { pickMove } = require('../game/bot');
 const { SEATING } = require('../game/constants');
+const Comms = require('./Comms');
 
 const TURN_MS = 20000;          // a human gets 20s per action
 const DISCONNECTED_DELAY = 1500; // auto-play speed for offline players
@@ -25,6 +26,7 @@ class Room {
     this.turnDeadline = null;
     this.status = 'lobby'; // lobby | playing | over
     this.lastActive = Date.now();
+    this.comms = new Comms(this);
   }
 
   // ---------- lobby ----------
@@ -50,6 +52,7 @@ class Room {
     const used = new Set(this.players.map((p) => p.name));
     const name = BOT_NAMES.find((n) => !used.has(n)) || 'Bot';
     this.players.push({ id: crypto.randomUUID(), name, socketId: null, connected: true, isBot: true });
+    this.broadcastState();
   }
 
   kick(requesterId, playerId) {
@@ -59,6 +62,7 @@ class Room {
     if (!target || target.id === this.hostId) return;
     this.players = this.players.filter((p) => p.id !== playerId);
     if (target.socketId) this.io.to(target.socketId).emit('room:kicked');
+    this.broadcastState();
   }
 
   start(requesterId) {
@@ -104,6 +108,7 @@ class Room {
   disconnect(socketId) {
     const p = this.players.find((x) => x.socketId === socketId);
     if (!p) return;
+    this.comms.leaveVoice(p.id);
     p.connected = false;
     p.socketId = null;
     if (this.status === 'lobby') {
@@ -121,6 +126,7 @@ class Room {
   leave(playerId) {
     const p = this.players.find((x) => x.id === playerId);
     if (!p) return;
+    this.comms.leaveVoice(playerId);
     if (this.status === 'lobby') {
       this.removeFromLobby(playerId);
       return;
@@ -139,6 +145,7 @@ class Room {
   }
 
   removeFromLobby(playerId) {
+    this.comms.leaveVoice(playerId);
     this.players = this.players.filter((p) => p.id !== playerId);
     if (this.hostId === playerId) {
       const nextHost = this.players.find((p) => !p.isBot);
@@ -276,6 +283,7 @@ class Room {
         left: !!p.left,
       })),
       game: this.game ? this.game.toJSON() : null,
+      voice: this.comms.voiceList(),
     };
   }
 }

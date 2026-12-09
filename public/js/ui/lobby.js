@@ -47,9 +47,11 @@ export function renderLobby(room, meId) {
       .filter(Boolean)
       .join(' · ');
     const canKick = isHost && p.id !== meId;
-    return `<li class="seat">
+    const inVoice = (room.voice || []).includes(p.id);
+    return `<li class="seat" data-id="${p.id}">
       <span class="avatar" style="background:${COLOR_HEX[color]}">${p.isBot ? '🤖' : escapeHtml(p.name[0].toUpperCase())}</span>
       <span class="who"><b>${escapeHtml(p.name)}</b><small>${tags || 'Player'}</small></span>
+      ${inVoice ? '<span class="vtag" title="In voice">🎙</span>' : ''}
       ${canKick ? `<button class="kick" data-kick="${p.id}" aria-label="Remove">✕</button>` : ''}
     </li>`;
   });

@@ -29,6 +29,7 @@ export function renderPlayerCards(room, meId) {
       card.innerHTML = `
         <div class="pav">${p.isBot ? '🤖' : escapeHtml(p.name[0].toUpperCase())}
           <svg viewBox="0 0 52 52"><circle cx="26" cy="26" r="23"/></svg>
+          <span class="pmic">🎙</span>
         </div>
         <div class="pinfo">
           <span class="pname">${escapeHtml(p.name)}</span>
