@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no" />
+  <meta name="theme-color" content="#0B0E1A" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <meta name="description" content="Play Ludo online with friends — create a room, share the code, roll!" />
+  <title>Ludo with Friends</title>
+  <link rel="manifest" href="/manifest.webmanifest" />
+  <link rel="icon" href="/icons/icon.svg" type="image/svg+xml" />
+  <link rel="apple-touch-icon" href="/icons/icon-192.png" />
+  <link rel="stylesheet" href="/css/base.css" />
+  <link rel="stylesheet" href="/css/screens.css" />
+  <link rel="stylesheet" href="/css/board.css" />
+  <link rel="stylesheet" href="/css/dice.css" />
+</head>
+<body>
+  <div class="bg-orbs" aria-hidden="true"><span></span><span></span><span></span></div>
+
+  <!-- HOME -->
+  <section id="screen-home" class="screen active">
+    <div class="home-wrap">
+      <div class="logo">
+        <div class="logo-dice"><i></i><i></i><i></i><i></i></div>
+        <h1>Ludo<span>.</span></h1>
+        <p>Roll with your friends. Anywhere.</p>
+      </div>
+
+      <div class="card glass">
+        <label class="field">
+          <span>Your name</span>
+          <input id="name-input" maxlength="14" placeholder="e.g. Vishal" autocomplete="nickname" />
+        </label>
+        <button id="btn-create" class="btn primary big">Create room</button>
+        <div class="divider"><span>or join a friend</span></div>
+        <div class="join-row">
+          <input id="code-input" maxlength="5" placeholder="CODE" autocapitalize="characters" spellcheck="false" />
+          <button id="btn-join" class="btn">Join</button>
+        </div>
+      </div>
+      <p class="foot">2–4 players · bots available · no signup</p>
+    </div>
+  </section>
+
+  <!-- LOBBY -->
+  <section id="screen-lobby" class="screen">
+    <div class="lobby-wrap">
+      <button class="icon-btn back" id="btn-lobby-leave" aria-label="Leave">←</button>
+      <p class="eyebrow">Room code</p>
+      <button id="room-code" class="room-code" title="Copy invite link">-----</button>
+      <div class="share-row">
+        <a id="btn-whatsapp" class="btn whatsapp" target="_blank" rel="noopener">Share on WhatsApp</a>
+        <button id="btn-copy" class="btn">Copy link</button>
+      </div>
+
+      <div class="card glass seats">
+        <div class="seats-head">
+          <h3>Players</h3><span id="seat-count">1/4</span>
+        </div>
+        <ul id="seat-list"></ul>
+        <div id="host-controls" class="host-controls">
+          <button id="btn-add-bot" class="btn ghost">＋ Add bot</button>
+          <button id="btn-start" class="btn primary">Start game</button>
+        </div>
+        <p id="wait-host" class="muted center">Waiting for host to start…</p>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME -->
+  <section id="screen-game" class="screen">
+    <header class="topbar">
+      <button class="icon-btn" id="btn-game-leave" aria-label="Leave game">✕</button>
+      <div class="room-pill">Room <b id="game-code">-----</b></div>
+      <button class="icon-btn" id="btn-sound" aria-label="Toggle sound">🔊</button>
+    </header>
+
+    <div class="game-wrap">
+      <div class="turn-label" id="turn-label"></div>
+      <div class="players-row top">
+        <div class="pcard" data-color="red"></div>
+        <div class="pcard" data-color="green"></div>
+      </div>
+
+      <div class="board-frame">
+        <div id="board" class="board"></div>
+      </div>
+
+      <div class="players-row bottom">
+        <div class="pcard" data-color="blue"></div>
+        <div id="dice" class="dice"></div>
+        <div class="pcard" data-color="yellow"></div>
+      </div>
+
+      <div class="reactions" id="reactions">
+        <button>😂</button><button>🔥</button><button>👏</button><button>😡</button><button>😭</button><button>😎</button>
+      </div>
+    </div>
+  </section>
+
+  <!-- GAME OVER -->
+  <div id="over-modal" class="modal" hidden>
+    <div class="modal-card glass">
+      <div class="trophy">🏆</div>
+      <h2 id="over-title">Game over</h2>
+      <ol id="rank-list" class="rank-list"></ol>
+      <div class="modal-actions">
+        <button id="btn-rematch" class="btn primary">Play again</button>
+        <button id="btn-home" class="btn ghost">Exit</button>
+      </div>
+      <p id="rematch-wait" class="muted center">Host can start a rematch</p>
+    </div>
+  </div>
+
+  <div id="toasts" class="toasts"></div>
+
+  <script src="/socket.io/socket.io.js"></script>
+  <script type="module" src="/js/main.js"></script>
+</body>
+</html>
